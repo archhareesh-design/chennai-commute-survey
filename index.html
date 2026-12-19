@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chennai Daily Commute &amp; Transit Accessibility Survey</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            metro: {
+              DEFAULT: '#005A9C',
+              dark: '#004375',
+              light: '#E6F1FA',
+            },
+            tealaccent: {
+              DEFAULT: '#008080',
+              dark: '#006666',
+              light: '#E0F2F2',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F6F9;
+      color: #1F2937;
+    }
+
+    /* Smooth inline accordion reveal */
+    .conditional-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .conditional-panel.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .conditional-panel-inner {
+      overflow: hidden;
+    }
+
+    /* Custom radio & checkbox card highlight */
+    .option-card input:checked + .option-body {
+      border-color: #005A9C;
+      background-color: #E6F1FA;
+      box-shadow: 0 0 0 1px #005A9C;
+      color: #004375;
+    }
+    .option-card input:focus-visible + .option-body {
+      outline: 2px solid #008080;
+      outline-offset: 2px;
+    }
+
+    /* Linear scale button active state */
+    .scale-btn input:checked + span {
+      background-color: #005A9C;
+      color: #ffffff;
+      border-color: #005A9C;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -3px rgba(0, 90, 156, 0.35);
+    }
+
+    /* Validation shake */
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-4px); }
+      40%, 80% { transform: translateX(4px); }
+    }
+    .field-error {
+      border-color: #DC2626 !important;
+      animation: subtleShake 0.35s ease;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-metro-light selection:text-metro-dark">
+
+  <!-- Main Centered Container -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-gray-900 text-white px-4 py-3 text-sm shadow-xl flex items-center gap-2.5 transition-all">
+      <span class="w-2 h-2 rounded-full bg-tealaccent shrink-0"></span>
+      <span id="toastMsg"></span>
+    </div>
+
+    <!-- Header & Intro Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+      <!-- Full-width Banner Image with Gradient Fallback -->
+      <div class="w-full bg-gradient-to-r from-metro via-sky-800 to-tealaccent relative">
+        <img
+          id="bannerImage"
+          src="banner.png"
+          alt="Chennai Commuter Survey Header Banner"
+          class="w-full h-auto block object-cover rounded-t-2xl"
+          onerror="this.style.display='none'; document.getElementById('bannerFallback').classList.remove('hidden');"
+        />
+        <div id="bannerFallback" class="hidden px-6 py-8 sm:py-10 text-white text-center bg-gradient-to-r from-metro to-tealaccent">
+          <p class="text-xs font-semibold uppercase tracking-widest text-teal-100 mb-1">IIT Kharagpur Research Initiative</p>
+          <p class="text-2xl sm:text-3xl font-extrabold tracking-tight">Chennai Commuter Survey</p>
+          <p class="text-sm text-sky-100 mt-1">Public Transit &amp; Commuting Patterns Study</p>
+        </div>
+      </div>
+
+      <!-- Exact Intro Copy -->
+      <div class="p-5 sm:p-7 space-y-3">
+        <h1 class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
+          Chennai Daily Commute &amp; Transit Accessibility Survey
+        </h1>
+        <p class="text-sm text-gray-700 leading-relaxed">
+          Thank you for taking 2–4 minutes to contribute to this academic study.
+        </p>
+        <p class="text-sm text-gray-600 leading-relaxed">
+          I am Hareesh A N, a Master of City Planning (MCP) postgraduate student at IIT Kharagpur, researching daily transit accessibility, connectivity, and multimodal travel patterns in Chennai. Your input will help identify key infrastructure gaps in the city.
+        </p>
+        <ul class="pt-1 space-y-1.5 text-sm text-gray-700">
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-tealaccent mt-2 shrink-0"></span>
+            <span><strong>Privacy:</strong> Completely anonymous and used strictly for academic research.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-tealaccent mt-2 shrink-0"></span>
+            <span><strong>Time required:</strong> 2–4 minutes.</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-tealaccent mt-2 shrink-0"></span>
+            <span><strong>Contact:</strong> <a href="mailto:archhareesh@gmail.com" class="text-metro font-medium hover:underline">archhareesh@gmail.com</a></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Thank You Screen -->
+    <section id="thankYouCard" class="hidden bg-white rounded-2xl shadow-sm border border-tealaccent/30 p-8 sm:p-10 text-center">
+      <div class="w-16 h-16 mx-auto rounded-full bg-tealaccent-light text-tealaccent-dark flex items-center justify-center mb-4">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-gray-900">Nandri! Thank you for your response.</h2>
+      <p id="thankYouSub" class="mt-2 text-sm sm:text-base text-gray-600 max-w-md mx-auto">
+        Your response has been recorded for this IIT Kharagpur academic study.
+      </p>
+      <div class="mt-6">
+        <button type="button" onclick="resetSurvey()" class="px-5 py-2.5 rounded-xl bg-metro text-white text-sm font-semibold hover:bg-metro-dark transition-colors shadow-sm">
+          Submit Another Response
+        </button>
+      </div>
+    </section>
+
+    <!-- Survey Form -->
+    <form id="surveyForm" novalidate class="space-y-4">
+
+      <!-- Age Group -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-name="age_group">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Age Group <span class="text-red-500">*</span></p>
+        <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <label class="option-card cursor-pointer"><input type="radio" name="age_group" value="Below 18" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">Below 18</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="age_group" value="18–25" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">18–25</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="age_group" value="26–35" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">26–35</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="age_group" value="36–45" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">36–45</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="age_group" value="46–60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">46–60</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="age_group" value="Above 60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">Above 60</div></label>
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your age group.</p>
+      </div>
+
+      <!-- Gender -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-name="gender">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Gender <span class="text-red-500">*</span></p>
+        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="option-card cursor-pointer"><input type="radio" name="gender" value="Woman" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Woman</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="gender" value="Man" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Man</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="gender" value="Non-binary / Prefer to self-describe" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Non-binary / Prefer to self-describe</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="gender" value="Prefer not to say" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Prefer not to say</div></label>
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+      </div>
+
+      <!-- Home Location (at least one of Locality or Landmark required) -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-any-text="home_locality,home_landmark">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Home Location <span class="text-red-500">*</span></p>
+        <p class="text-xs text-gray-500 mt-0.5">Origin area in Chennai, enter at least one</p>
+        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="home_locality" class="block text-xs font-medium text-gray-600 mb-1">Locality</label>
+            <input type="text" id="home_locality" name="home_locality" placeholder="e.g., Velachery, Anna Nagar West" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none transition-all" />
+          </div>
+          <div>
+            <label for="home_landmark" class="block text-xs font-medium text-gray-600 mb-1">Nearest Landmark</label>
+            <input type="text" id="home_landmark" name="home_landmark" placeholder="e.g., Vijayanagar Bus Stand" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none transition-all" />
+          </div>
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter at least your locality or nearest landmark.</p>
+      </div>
+
+      <!-- Primary Daily Destination Purpose -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-name="destination_purpose">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Primary Daily Destination Purpose <span class="text-red-500">*</span></p>
+        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="option-card cursor-pointer"><input type="radio" name="destination_purpose" value="Office / Workplace" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Office / Workplace</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="destination_purpose" value="College / University" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">College / University</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="destination_purpose" value="School" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">School</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="destination_purpose" value="Shopping" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Shopping</div></label>
+          <label class="option-card cursor-pointer sm:col-span-2"><input type="radio" name="destination_purpose" value="Other" id="purposeOtherRadio" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all">Other</div></label>
+        </div>
+        <div id="purposeOtherWrap" class="hidden mt-2.5">
+          <input type="text" id="destination_purpose_other" name="destination_purpose_other" placeholder="e.g., business, bank, government office" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your primary destination purpose.</p>
+      </div>
+
+      <!-- Destination Area (at least one of Locality or Landmark required) -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-any-text="destination_locality,destination_landmark">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Destination Area <span class="text-red-500">*</span></p>
+        <p class="text-xs text-gray-500 mt-0.5">Frequent hub in Chennai, enter at least one</p>
+        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="destination_locality" class="block text-xs font-medium text-gray-600 mb-1">Locality</label>
+            <input type="text" id="destination_locality" name="destination_locality" placeholder="e.g., Guindy, OMR Sholinganallur" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none transition-all" />
+          </div>
+          <div>
+            <label for="destination_landmark" class="block text-xs font-medium text-gray-600 mb-1">Nearest Landmark</label>
+            <input type="text" id="destination_landmark" name="destination_landmark" placeholder="e.g., Tidel Park, Guindy Industrial Estate" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none transition-all" />
+          </div>
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter at least your destination locality or nearest landmark.</p>
+      </div>
+
+      <!-- Household Vehicles Available -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-matrix="household_two_wheelers,household_four_wheelers">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Household Vehicles Available <span class="text-red-500">*</span></p>
+        <div class="mt-3.5 overflow-x-auto">
+          <table class="w-full min-w-[340px] text-sm border-collapse">
+            <thead>
+              <tr class="text-gray-500 text-xs uppercase tracking-wider">
+                <th class="text-left pb-2.5 font-semibold">Vehicle</th>
+                <th class="text-center pb-2.5 font-semibold">0</th>
+                <th class="text-center pb-2.5 font-semibold">1</th>
+                <th class="text-center pb-2.5 font-semibold">2</th>
+                <th class="text-center pb-2.5 font-semibold">3+</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+              <tr>
+                <td class="py-3 pr-3 font-medium text-gray-800">Two-Wheelers (Bikes / Scooters)</td>
+                <td class="text-center py-3"><input type="radio" name="household_two_wheelers" value="0" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+                <td class="text-center py-3"><input type="radio" name="household_two_wheelers" value="1" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+                <td class="text-center py-3"><input type="radio" name="household_two_wheelers" value="2" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+                <td class="text-center py-3"><input type="radio" name="household_two_wheelers" value="3+" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-3 font-medium text-gray-800">Four-Wheelers (Cars)</td>
+                <td class="text-center py-3"><input type="radio" name="household_four_wheelers" value="0" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+                <td class="text-center py-3"><input type="radio" name="household_four_wheelers" value="1" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+                <td class="text-center py-3"><input type="radio" name="household_four_wheelers" value="2" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+                <td class="text-center py-3"><input type="radio" name="household_four_wheelers" value="3+" class="w-4 h-4 accent-metro cursor-pointer" /></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option for both rows.</p>
+      </div>
+
+      <!-- Primary Mode of Transport -->
+      <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border-2 border-metro/20 transition-colors" data-required="true" data-name="primary_mode">
+        <p class="text-sm sm:text-base font-semibold text-gray-900">Primary Mode of Transport <span class="text-red-500">*</span></p>
+        <div class="mt-3.5 grid grid-cols-1 gap-2.5">
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Walking" data-target="flow-walk" data-time-group="walk" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Walking</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Two-Wheeler or Car" data-target="flow-pv" data-time-group="private" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Two-Wheeler or Car</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Bike Taxi, Auto, or Cab" data-target="flow-app" data-time-group="private" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Bike Taxi, Auto, or Cab</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Office Cab / Office Bus / College Bus" data-target="flow-inst" data-time-group="private" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Office Cab / Office Bus / College Bus</div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Public Transport with NO Interchange" data-target="flow-pt-single" data-time-group="public" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Public Transport with NO Interchange <span class="font-normal text-gray-500">(One mode: Metro, Bus, or Suburban/MRTS)</span></div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Public Transport with Interchange" data-target="flow-pt-multi" data-time-group="public" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Public Transport with Interchange <span class="font-normal text-gray-500">(2+ modes: e.g., Bus + Metro)</span></div></label>
+          <label class="option-card cursor-pointer"><input type="radio" name="primary_mode" value="Others" data-target="flow-others" data-time-group="private" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-800 hover:border-metro/60 transition-all">Others</div></label>
+        </div>
+        <!-- Inline text input if "Others" is selected -->
+        <div id="primaryModeOtherWrap" class="hidden mt-3">
+          <input type="text" id="primary_mode_other" name="primary_mode_other" placeholder="Please specify your transport mode" class="w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+        </div>
+        <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your primary transport mode.</p>
+      </div>
+
+      <!-- Dynamic Typical One-Way Travel Time (appears immediately after Primary Mode is selected) -->
+      <div id="dynamicTimePanel" class="conditional-panel">
+        <div class="conditional-panel-inner">
+          <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200 transition-colors" data-required="true" data-name="typical_travel_time">
+            <p class="text-sm sm:text-base font-semibold text-gray-900">Typical One-Way Travel Time <span class="text-red-500">*</span></p>
+            <div id="dynamicTimeOptions" class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your typical travel time.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Walking                                                -->
+      <!-- ============================================================ -->
+      <div id="flow-walk" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="walk_footpath_condition">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Footpath Condition <span class="text-xs font-normal text-gray-500">(1 = Very Poor to 5 = Excellent)</span> <span class="text-red-500">*</span></p>
+              <div class="mt-4 flex items-center justify-between gap-2 sm:gap-4 max-w-md mx-auto">
+                <label class="scale-btn cursor-pointer flex-1"><input type="radio" name="walk_footpath_condition" value="1" class="sr-only" /><span class="flex items-center justify-center h-12 rounded-xl border border-gray-300 text-base font-bold text-gray-700 hover:border-metro transition-all">1</span></label>
+                <label class="scale-btn cursor-pointer flex-1"><input type="radio" name="walk_footpath_condition" value="2" class="sr-only" /><span class="flex items-center justify-center h-12 rounded-xl border border-gray-300 text-base font-bold text-gray-700 hover:border-metro transition-all">2</span></label>
+                <label class="scale-btn cursor-pointer flex-1"><input type="radio" name="walk_footpath_condition" value="3" class="sr-only" /><span class="flex items-center justify-center h-12 rounded-xl border border-gray-300 text-base font-bold text-gray-700 hover:border-metro transition-all">3</span></label>
+                <label class="scale-btn cursor-pointer flex-1"><input type="radio" name="walk_footpath_condition" value="4" class="sr-only" /><span class="flex items-center justify-center h-12 rounded-xl border border-gray-300 text-base font-bold text-gray-700 hover:border-metro transition-all">4</span></label>
+                <label class="scale-btn cursor-pointer flex-1"><input type="radio" name="walk_footpath_condition" value="5" class="sr-only" /><span class="flex items-center justify-center h-12 rounded-xl border border-gray-300 text-base font-bold text-gray-700 hover:border-metro transition-all">5</span></label>
+              </div>
+              <div class="mt-2 flex justify-between text-xs text-gray-500 max-w-md mx-auto">
+                <span>Very Poor</span>
+                <span>Excellent</span>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please rate footpath condition.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="walk_challenges" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Walking Challenges <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="walk_challenges" value="Broken/missing footpaths" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Broken/missing footpaths</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="walk_challenges" value="Encroachments" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Encroachments</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="walk_challenges" value="Unsafe crossings" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Unsafe crossings</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="walk_challenges" value="Poor lighting" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Poor lighting</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="walk_challenges" value="Heat / lack of shade / waterlogging" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Heat / lack of shade / waterlogging</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Two-Wheeler or Car                                     -->
+      <!-- ============================================================ -->
+      <div id="flow-pv" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pv_type">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Vehicle / Arrangement <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_type" value="Two-Wheeler (Self-drive)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Two-Wheeler (Self-drive)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_type" value="Four-Wheeler (Self-drive)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Four-Wheeler (Self-drive)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_type" value="Car Pool" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Car Pool</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_type" value="Bike Pool" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike Pool</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pv_departure_time">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Usual Departure Time <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_departure_time" value="Before 7:30 AM" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Before 7:30 AM</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_departure_time" value="7:30–8:30 AM" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">7:30–8:30 AM</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_departure_time" value="8:30–9:30 AM" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">8:30–9:30 AM</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_departure_time" value="9:30–10:30 AM" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">9:30–10:30 AM</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_departure_time" value="After 10:30 AM" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">After 10:30 AM</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your departure time.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pv_traffic_time">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Additional Time Due to Traffic <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_traffic_time" value="None" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">None</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_traffic_time" value="Under 15 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under 15 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_traffic_time" value="15–30 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">15–30 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_traffic_time" value="30–45 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">30–45 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_traffic_time" value="45–60 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">45–60 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_traffic_time" value="60+ mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">60+ mins</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select traffic delay.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pv_parking_cost">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Parking / Pool Cost Per Day <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_parking_cost" value="Free" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Free</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_parking_cost" value="₹10–₹30" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹10–₹30</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_parking_cost" value="₹31–₹60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹31–₹60</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_parking_cost" value="More than ₹60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than ₹60</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select cost per day.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="pv_reason_not_pt">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Why not preferring Public Transport? <span class="text-xs font-normal text-gray-500">(Select all that apply)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_reason_not_pt" value="Poor door-to-door connectivity" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Poor door-to-door connectivity</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_reason_not_pt" value="Takes too much time" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Takes too much time</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_reason_not_pt" value="Overcrowding / discomfort" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Overcrowding / discomfort</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_reason_not_pt" value="Unpredictable wait times" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Unpredictable wait times</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_reason_not_pt" value="No nearby stations" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">No nearby stations</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_reason_not_pt" value="More interchange" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">More interchange</span></label>
+              </div>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="pv_challenges" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Road / Travel Challenges <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_challenges" value="Severe bottleneck congestion" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Severe bottleneck congestion</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_challenges" value="Metro construction barricades" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Metro construction barricades</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_challenges" value="Potholes / waterlogging" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Potholes / waterlogging</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_challenges" value="Unsafe driving" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Unsafe driving</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pv_challenges" value="Pool timing mismatch" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Pool timing mismatch</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pv_switch_improvement">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">One Improvement to Switch to Public Transport <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_switch_improvement" value="Better connectivity" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Better connectivity</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_switch_improvement" value="Higher frequency & AC" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Higher frequency &amp; AC</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_switch_improvement" value="Safe footpaths" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Safe footpaths</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_switch_improvement" value="Single ticket integration" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Single ticket integration</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_switch_improvement" value="Direct route" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Direct route</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pv_switch_improvement" value="Cannot switch" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Cannot switch</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select one option.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Bike Taxi, Auto, or Cab                                -->
+      <!-- ============================================================ -->
+      <div id="flow-app" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="app_mode">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Ride Mode Used Most <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="app_mode" value="Bike Taxi" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike Taxi</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_mode" value="Auto" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Auto</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_mode" value="Cab / Taxi" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Cab / Taxi</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select a ride mode.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="app_wait_time">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Average Pickup Wait Time <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="app_wait_time" value="5–10 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">5–10 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_wait_time" value="10–20 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">10–20 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_wait_time" value="20–30 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">20–30 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_wait_time" value="30+ mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">30+ mins</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select wait time.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="app_cost">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">One-Way Cost <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="app_cost" value="Under ₹60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under ₹60</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_cost" value="₹60–₹120" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹60–₹120</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_cost" value="₹120–₹250" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹120–₹250</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_cost" value="More than ₹250" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than ₹250</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select one-way cost.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="app_reason_not_pt" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Why not preferring Public Transport? <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_reason_not_pt" value="Door-to-door convenience" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Door-to-door convenience</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_reason_not_pt" value="Faster travel" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Faster travel</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_reason_not_pt" value="No nearby stations" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">No nearby stations</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_reason_not_pt" value="More interchange" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">More interchange</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_reason_not_pt" value="Comfort / safety" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Comfort / safety</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="app_challenges" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Key Challenges <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_challenges" value="Driver cancellations / extra cash" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Driver cancellations / extra cash</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_challenges" value="Surge pricing" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Surge pricing</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_challenges" value="Long wait times" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Long wait times</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="app_challenges" value="Traffic delays" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Traffic delays</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="app_switch_improvement">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">One Improvement to Switch to Public Transport <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="app_switch_improvement" value="Better connectivity" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Better connectivity</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_switch_improvement" value="Higher frequency & AC" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Higher frequency &amp; AC</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_switch_improvement" value="Safe footpaths" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Safe footpaths</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_switch_improvement" value="Single ticket integration" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Single ticket integration</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_switch_improvement" value="Direct route" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Direct route</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="app_switch_improvement" value="Cannot switch" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Cannot switch</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select one option.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Office Cab / Office Bus / College Bus                  -->
+      <!-- ============================================================ -->
+      <div id="flow-inst" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="inst_type">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Institutional Transport Type <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_type" value="Office Cab" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Office Cab</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_type" value="Office Bus / Shuttle" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Office Bus / Shuttle</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_type" value="College / University Bus" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">College / University Bus</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select transport type.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="inst_access">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">How you reach boarding point <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_access" value="Doorstep pickup" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Doorstep pickup</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_access" value="Walk (Under 5 mins)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Walk (Under 5 mins)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_access" value="Walk (5–15 mins)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Walk (5–15 mins)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_access" value="Auto / Two-Wheeler (5–15 mins)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700">Auto / Two-Wheeler (5–15 mins)</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="inst_traffic_time">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Additional Time Due to Traffic <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_traffic_time" value="None" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">None</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_traffic_time" value="Under 15 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under 15 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_traffic_time" value="15–30 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">15–30 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_traffic_time" value="30–45 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">30–45 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_traffic_time" value="45–60 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">45–60 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_traffic_time" value="60+ mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">60+ mins</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select traffic delay.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="inst_cost">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Approx Cost Per Day <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_cost" value="Free" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Free</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_cost" value="Under ₹20" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under ₹20</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_cost" value="₹20–₹50" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹20–₹50</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_cost" value="₹51–₹100" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹51–₹100</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="inst_cost" value="More than ₹100" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than ₹100</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select cost per day.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="inst_challenges" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Key Challenges <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="inst_challenges" value="Fixed timings" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Fixed timings</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="inst_challenges" value="Multiple pickups" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Multiple pickups</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="inst_challenges" value="Unsafe waiting point" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Unsafe waiting point</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="inst_challenges" value="Traffic delays" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Traffic delays</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Public Transport with NO Interchange                   -->
+      <!-- ============================================================ -->
+      <div id="flow-pt-single" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <!-- Mode Used -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_mode">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Public Transport Mode Used <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_mode" value="Chennai Metro (CMRL)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Chennai Metro (CMRL)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_mode" value="Suburban Train / MRTS" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Suburban Train / MRTS</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_mode" value="MTC Bus" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">MTC Bus</div></label>
+              </div>
+              <!-- Optional Metro Line -->
+              <div id="metroLineWrap" class="hidden mt-4 pt-3 border-t border-gray-100">
+                <label for="pt_single_metro_line" class="block text-xs font-semibold text-gray-700 mb-1.5">Metro Line <span class="font-normal text-gray-400">(Optional)</span></label>
+                <select id="pt_single_metro_line" name="pt_single_metro_line" class="w-full sm:w-64 rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none bg-white">
+                  <option value="">Select line</option>
+                  <option value="Blue Line">Blue Line</option>
+                  <option value="Green Line">Green Line</option>
+                  <option value="Not sure">Not sure</option>
+                </select>
+              </div>
+              <!-- Optional Bus Route Number -->
+              <div id="busRouteWrap" class="hidden mt-4 pt-3 border-t border-gray-100">
+                <label for="pt_single_bus_route" class="block text-xs font-semibold text-gray-700 mb-1.5">Bus Route Number <span class="font-normal text-gray-400">(Optional)</span></label>
+                <input type="text" id="pt_single_bus_route" name="pt_single_bus_route" placeholder="e.g., 21G, 570, M70" class="w-full sm:w-64 rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select a mode.</p>
+            </div>
+
+            <!-- From Home to Station / Stop -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_to_station">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">From Home to Station / Stop <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_to_station" value="Walk" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Walk</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_to_station" value="Bike" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_to_station" value="Auto / Share Auto" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Auto / Share Auto</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_to_station" value="Bike Taxi" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike Taxi</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_to_station" value="Others" data-other-wrap="pt_single_fm_other_wrap" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Others</div></label>
+              </div>
+              <div id="pt_single_fm_other_wrap" class="hidden mt-2.5">
+                <input type="text" name="pt_single_to_station_other" placeholder="Please specify mode" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_to_station_time">
+              <label for="pt_single_to_station_time" class="block text-sm sm:text-base font-semibold text-gray-900">Time From Home to Station / Stop (mins) <span class="text-red-500">*</span></label>
+              <input type="number" min="1" max="180" id="pt_single_to_station_time" name="pt_single_to_station_time" placeholder="e.g., 10" class="mt-2.5 w-full sm:w-48 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter time in minutes.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_origin">
+              <label for="pt_single_origin" class="block text-sm sm:text-base font-semibold text-gray-900">Origin Station / Boarding Stop <span class="text-red-500">*</span></label>
+              <input type="text" id="pt_single_origin" name="pt_single_origin" placeholder="e.g., Guindy Metro or Adyar Depot" class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter origin station/stop.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_dest">
+              <label for="pt_single_dest" class="block text-sm sm:text-base font-semibold text-gray-900">Destination Station / Alighting Stop <span class="text-red-500">*</span></label>
+              <input type="text" id="pt_single_dest" name="pt_single_dest" placeholder="e.g., High Court Metro or T. Nagar" class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter destination station/stop.</p>
+            </div>
+
+            <!-- From Station / Stop to Destination -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_from_station">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">From Station / Stop to Destination <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_from_station" value="Walk" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Walk</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_from_station" value="Bike" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_from_station" value="Auto / Share Auto" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Auto / Share Auto</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_from_station" value="Bike Taxi" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike Taxi</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_from_station" value="Others" data-other-wrap="pt_single_lm_other_wrap" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Others</div></label>
+              </div>
+              <div id="pt_single_lm_other_wrap" class="hidden mt-2.5">
+                <input type="text" name="pt_single_from_station_other" placeholder="Please specify mode" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_from_station_time">
+              <label for="pt_single_from_station_time" class="block text-sm sm:text-base font-semibold text-gray-900">Time From Station / Stop to Destination (mins) <span class="text-red-500">*</span></label>
+              <input type="number" min="1" max="180" id="pt_single_from_station_time" name="pt_single_from_station_time" placeholder="e.g., 10" class="mt-2.5 w-full sm:w-48 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter time in minutes.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_single_fare">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Total One-Way Fare <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_fare" value="Free (Pass / Concession)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Free (Pass / Concession)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_fare" value="Under ₹20" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under ₹20</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_fare" value="₹20–₹50" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹20–₹50</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_fare" value="₹51–₹80" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹51–₹80</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_single_fare" value="More than ₹80" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than ₹80</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your fare.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="pt_single_challenges" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Top Challenges <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_single_challenges" value="Low frequency / wait time" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Low frequency / wait time</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_single_challenges" value="Overcrowding" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Overcrowding</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_single_challenges" value="Costly / scarce autos" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Costly / scarce autos</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_single_challenges" value="Broken footpaths / poor lighting" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Broken footpaths / poor lighting</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_single_challenges" value="Lack of station parking" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Lack of station parking</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Public Transport with Interchange                      -->
+      <!-- ============================================================ -->
+      <div id="flow-pt-multi" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <!-- Modes Combined -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_modes" data-checkbox-required="true">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Public Transport Modes Combined <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_modes" value="Chennai Metro (CMRL)" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Chennai Metro (CMRL)</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_modes" value="Suburban Train / MRTS" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Suburban Train / MRTS</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_modes" value="MTC Bus" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">MTC Bus</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" id="ptMultiOtherCheck" name="pt_multi_modes" value="Others" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Others</span></label>
+              </div>
+              <div id="ptMultiOtherWrap" class="hidden mt-2.5">
+                <input type="text" name="pt_multi_modes_other" placeholder="Please specify other mode" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select at least one mode.</p>
+            </div>
+
+            <!-- From Home to First Station / Stop -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_to_station">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">From Home to First Station / Stop <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_to_station" value="Walk" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Walk</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_to_station" value="Bike" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_to_station" value="Auto / Share Auto" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Auto / Share Auto</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_to_station" value="Bike Taxi" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike Taxi</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_to_station" value="Others" data-other-wrap="pt_multi_fm_other_wrap" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Others</div></label>
+              </div>
+              <div id="pt_multi_fm_other_wrap" class="hidden mt-2.5">
+                <input type="text" name="pt_multi_to_station_other" placeholder="Please specify mode" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_to_station_time">
+              <label for="pt_multi_to_station_time" class="block text-sm sm:text-base font-semibold text-gray-900">Time From Home to First Station / Stop (mins) <span class="text-red-500">*</span></label>
+              <input type="number" min="1" max="180" id="pt_multi_to_station_time" name="pt_multi_to_station_time" placeholder="e.g., 10" class="mt-2.5 w-full sm:w-48 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter time in minutes.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_origin">
+              <label for="pt_multi_origin" class="block text-sm sm:text-base font-semibold text-gray-900">Origin Station / First Stop <span class="text-red-500">*</span></label>
+              <input type="text" id="pt_multi_origin" name="pt_multi_origin" placeholder="e.g., Tambaram Station or Sholinganallur Stop" class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter origin station/stop.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_interchange">
+              <label for="pt_multi_interchange" class="block text-sm sm:text-base font-semibold text-gray-900">Interchange Station / Stop <span class="text-red-500">*</span></label>
+              <input type="text" id="pt_multi_interchange" name="pt_multi_interchange" placeholder="e.g., Guindy, Chennai Central, Vadapalani" class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter interchange station/stop.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_dest">
+              <label for="pt_multi_dest" class="block text-sm sm:text-base font-semibold text-gray-900">Destination Station / Final Stop <span class="text-red-500">*</span></label>
+              <input type="text" id="pt_multi_dest" name="pt_multi_dest" placeholder="e.g., Anna Nagar Tower Metro or LIC Stop" class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter destination station/stop.</p>
+            </div>
+
+            <!-- From Final Station / Stop to Destination -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_from_station">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">From Final Station / Stop to Destination <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_from_station" value="Walk" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Walk</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_from_station" value="Bike" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_from_station" value="Auto / Share Auto" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Auto / Share Auto</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_from_station" value="Bike Taxi" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Bike Taxi</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_from_station" value="Others" data-other-wrap="pt_multi_lm_other_wrap" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Others</div></label>
+              </div>
+              <div id="pt_multi_lm_other_wrap" class="hidden mt-2.5">
+                <input type="text" name="pt_multi_from_station_other" placeholder="Please specify mode" class="w-full rounded-xl border border-gray-300 px-3.5 py-2 text-sm text-gray-900 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select an option.</p>
+            </div>
+
+            <!-- EXACT REQUIRED ORDER: 1. Time to Final Dest, 2. Interchange Walk & Wait, 3. Total Fare, 4. Integrated Ticketing -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_from_station_time">
+              <label for="pt_multi_from_station_time" class="block text-sm sm:text-base font-semibold text-gray-900">Time From Final Station / Stop to Destination (mins) <span class="text-red-500">*</span></label>
+              <input type="number" min="1" max="180" id="pt_multi_from_station_time" name="pt_multi_from_station_time" placeholder="e.g., 10" class="mt-2.5 w-full sm:w-48 rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please enter time in minutes.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_interchange_time">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Interchange Walk &amp; Wait Time <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_interchange_time" value="Under 5 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under 5 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_interchange_time" value="5–10 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">5–10 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_interchange_time" value="10–20 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">10–20 mins</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_interchange_time" value="More than 20 mins" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than 20 mins</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select interchange time.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_fare">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Total One-Way Fare <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_fare" value="Free (Pass / Concession)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Free (Pass / Concession)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_fare" value="Under ₹30" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under ₹30</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_fare" value="₹30–₹60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹30–₹60</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_fare" value="₹61–₹90" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹61–₹90</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_fare" value="₹91–₹120" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹91–₹120</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_fare" value="More than ₹120" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than ₹120</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select your fare.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="pt_multi_ticketing">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Integrated Ticketing Used? <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_ticketing" value="Yes (Chennai One app / NCMC Card)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Yes (Chennai One app / NCMC Card)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_ticketing" value="No (Separate tickets)" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">No (Separate tickets)</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="pt_multi_ticketing" value="Partially" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Partially</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select ticketing option.</p>
+            </div>
+
+            <!-- Top Challenges -->
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-name="pt_multi_challenges" data-max="3">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Top Challenges <span class="text-xs font-normal text-gray-500">(Select up to 3)</span></p>
+              <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_challenges" value="Long walk between stops" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Long walk between stops</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_challenges" value="Missed connections / wait time" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Missed connections / wait time</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_challenges" value="Poor signage" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Poor signage</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_challenges" value="Buying multiple tickets" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Buying multiple tickets</span></label>
+                <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-200 hover:bg-gray-50 cursor-pointer"><input type="checkbox" name="pt_multi_challenges" value="Unsafe crossing outside station" class="w-4 h-4 accent-metro" /><span class="text-sm text-gray-700">Unsafe crossing outside station</span></label>
+              </div>
+              <p class="max-msg hidden mt-2 text-xs text-amber-700 font-medium">Maximum 3 options allowed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================================ -->
+      <!-- FLOW: Others                                                 -->
+      <!-- ============================================================ -->
+      <div id="flow-others" class="conditional-panel mode-flow">
+        <div class="conditional-panel-inner">
+          <div class="space-y-4 pt-1">
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="other_mode_reason">
+              <label for="other_mode_reason" class="block text-sm sm:text-base font-semibold text-gray-900">Why did you choose this mode? <span class="text-red-500">*</span></label>
+              <textarea id="other_mode_reason" name="other_mode_reason" rows="2" placeholder="Briefly share your reason..." class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none resize-y"></textarea>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please tell us why you chose this mode.</p>
+            </div>
+
+            <div class="q-card bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200" data-required="true" data-name="other_mode_cost">
+              <p class="text-sm sm:text-base font-semibold text-gray-900">Approx One-Way Cost <span class="text-red-500">*</span></p>
+              <div class="mt-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <label class="option-card cursor-pointer"><input type="radio" name="other_mode_cost" value="Free" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Free</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="other_mode_cost" value="Under ₹30" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">Under ₹30</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="other_mode_cost" value="₹30–₹60" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹30–₹60</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="other_mode_cost" value="₹61–₹120" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">₹61–₹120</div></label>
+                <label class="option-card cursor-pointer"><input type="radio" name="other_mode_cost" value="More than ₹120" class="sr-only" /><div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 text-center">More than ₹120</div></label>
+              </div>
+              <p class="error-msg hidden mt-2 text-xs text-red-600 font-medium">Please select approx one-way cost.</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200">
+              <label for="other_mode_difficulties" class="block text-sm sm:text-base font-semibold text-gray-900">Difficulties Faced <span class="text-xs font-normal text-gray-500">(Optional)</span></label>
+              <textarea id="other_mode_difficulties" name="other_mode_difficulties" rows="2" placeholder="Any difficulties you face..." class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none resize-y"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Feedback -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200">
+        <label for="suggestions" class="block text-sm sm:text-base font-semibold text-gray-900">Suggestions to improve Chennai's transport <span class="text-xs font-normal text-gray-500">(Optional)</span></label>
+        <textarea id="suggestions" name="suggestions" rows="2" placeholder="Your suggestions..." class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none resize-y"></textarea>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-gray-200">
+        <label for="additional_comments" class="block text-sm sm:text-base font-semibold text-gray-900">Additional comments <span class="text-xs font-normal text-gray-500">(Optional)</span></label>
+        <textarea id="additional_comments" name="additional_comments" rows="2" placeholder="Any other comments..." class="mt-2.5 w-full rounded-xl border border-gray-300 px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none resize-y"></textarea>
+      </div>
+
+      <!-- Submit Bar -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 pb-2">
+        <button type="submit" id="submitBtn" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-metro to-tealaccent text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+          <span id="submitBtnText">Submit Survey</span>
+          <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+        </button>
+        <p class="text-xs text-gray-500">All responses are completely anonymous.</p>
+      </div>
+    </form>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 pt-5 pb-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+      <p>&copy; 2026 Hareesh A N, MCP, IIT Kharagpur</p>
+      <button type="button" onclick="openAdminModal()" class="text-gray-400 hover:text-metro underline underline-offset-2 transition-colors">
+        Admin / Export
+      </button>
+    </footer>
+  </main>
+
+  <!-- Admin / Export Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-gray-900">Researcher Admin &amp; Google Drive Integration</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Local backup count: <strong id="localCount">0</strong> response(s)</p>
+        </div>
+        <button type="button" onclick="closeAdminModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6 text-sm">
+        <div>
+          <label for="scriptUrlInput" class="block font-semibold text-gray-900 mb-1">Google Apps Script Web App URL</label>
+          <p class="text-xs text-gray-500 mb-2">Paste your deployed Web App URL here to sync submissions directly to Google Sheets in Drive.</p>
+          <div class="flex gap-2">
+            <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 rounded-xl border border-gray-300 px-3.5 py-2 text-xs focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none" />
+            <button type="button" onclick="saveScriptUrl()" class="px-4 py-2 rounded-xl bg-metro text-white text-xs font-semibold hover:bg-metro-dark transition-colors">Save URL</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-3.5 rounded-xl bg-metro-light/60 border border-metro/20">
+          <div>
+            <p class="font-semibold text-metro-dark text-xs">Active Link Tag (Detected on This Page)</p>
+            <p class="text-xs text-gray-600 mt-0.5">Saved automatically in the <code>source_link</code> column on submit.</p>
+          </div>
+          <span id="activeSourceBadge" class="px-3 py-1 rounded-lg bg-white border border-metro/30 text-xs font-mono font-bold text-metro-dark">direct</span>
+        </div>
+
+        <div class="p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-2.5">
+          <div>
+            <p class="font-semibold text-gray-900 text-xs">Tracking Link Generator</p>
+            <p class="text-xs text-gray-500">Enter your hosted form URL and a short label to create a unique share link that records where each response came from.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="url" id="genBaseUrl" placeholder="https://username.github.io/chennai-survey/" class="rounded-xl border border-gray-300 px-3 py-2 text-xs focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none bg-white" />
+            <input type="text" id="genTagInput" placeholder="e.g. whatsapp_group, cmrl_guindy" class="rounded-xl border border-gray-300 px-3 py-2 text-xs focus:border-metro focus:ring-2 focus:ring-metro/20 outline-none bg-white" />
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="genOutputUrl" readonly placeholder="Your tracked link will appear here..." class="flex-1 rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-mono text-gray-700 outline-none" />
+            <button type="button" onclick="generateAndCopyLink()" class="px-4 py-2 rounded-xl bg-metro text-white text-xs font-semibold hover:bg-metro-dark transition-colors whitespace-nowrap">Copy Link</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-gray-50 border border-gray-200">
+          <div class="flex-1 min-w-[200px]">
+            <p class="font-semibold text-gray-900 text-xs">Export Local Backup as CSV</p>
+            <p class="text-xs text-gray-500">Upload directly to Google Drive or open in Excel/Sheets.</p>
+          </div>
+          <button type="button" onclick="downloadCSV()" class="px-4 py-2 rounded-xl bg-tealaccent text-white text-xs font-semibold hover:bg-tealaccent-dark transition-colors">
+            Download .CSV
+          </button>
+          <button type="button" onclick="clearLocalResponses()" class="px-3 py-2 rounded-xl border border-gray-300 text-gray-600 text-xs font-medium hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-colors">
+            Clear Backup
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <p class="font-semibold text-gray-900 text-xs">Google Apps Script Code (Extensions &rarr; Apps Script)</p>
+            <button type="button" onclick="copyAppsScript()" class="text-xs font-semibold text-metro hover:underline">Copy Code</button>
+          </div>
+          <pre id="appsScriptCode" class="bg-gray-900 text-gray-100 rounded-xl p-4 text-[11px] leading-relaxed overflow-x-auto">const SHEET_NAME = 'Responses';
+const SUMMARY_SHEET_NAME = 'Link Summary';
+const PRIORITY_HEADERS = ['timestamp', 'submitted_ist', 'source_link', 'source_url', 'flow'];
+
+function doGet() {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'ok', service: 'Chennai Commute Survey API' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
+
+    const data = JSON.parse(e.postData.contents);
+    const now = new Date();
+    data.timestamp = now.toISOString();
+    data.submitted_ist = Utilities.formatDate(now, 'Asia/Kolkata', 'yyyy-MM-dd HH:mm:ss');
+    data.source_link = (data.source_link || 'direct').toString().trim() || 'direct';
+
+    const existingHeaders = sheet.getLastColumn() &gt; 0
+      ? sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+      : [];
+
+    let headers = existingHeaders.slice();
+    let headersChanged = false;
+
+    PRIORITY_HEADERS.forEach(k =&gt; {
+      if (!headers.includes(k)) {
+        headers.push(k);
+        headersChanged = true;
+      }
+    });
+
+    Object.keys(data).forEach(k =&gt; {
+      if (!headers.includes(k)) {
+        headers.push(k);
+        headersChanged = true;
+      }
+    });
+
+    if (headersChanged || sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sheet.setFrozenRows(1);
+    }
+
+    const row = headers.map(h =&gt; {
+      const val = data[h];
+      return Array.isArray(val) ? val.join('; ') : (val ?? '');
+    });
+    sheet.appendRow(row);
+
+    updateLinkSummary_(ss, sheet, headers);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'success', source_link: data.source_link }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: 'error', message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function updateLinkSummary_(ss, responseSheet, headers) {
+  const linkCol = headers.indexOf('source_link');
+  if (linkCol === -1 || responseSheet.getLastRow() &lt; 2) return;
+
+  const numRows = responseSheet.getLastRow() - 1;
+  const values = responseSheet.getRange(2, linkCol + 1, numRows, 1).getValues();
+  const counts = {};
+  values.forEach(r =&gt; {
+    const key = (r[0] || 'direct').toString().trim() || 'direct';
+    counts[key] = (counts[key] || 0) + 1;
+  });
+
+  let summary = ss.getSheetByName(SUMMARY_SHEET_NAME);
+  if (!summary) summary = ss.insertSheet(SUMMARY_SHEET_NAME);
+  summary.clearContents();
+
+  const rows = [['Link Used (source_link)', 'Responses']];
+  Object.keys(counts).sort().forEach(k =&gt; rows.push([k, counts[k]]));
+  rows.push(['TOTAL', numRows]);
+
+  summary.getRange(1, 1, rows.length, 2).setValues(rows);
+  summary.getRange(1, 1, 1, 2).setFontWeight('bold');
+  summary.getRange(rows.length, 1, 1, 2).setFontWeight('bold');
+  summary.setFrozenRows(1);
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // CONFIGURATION:
+    // 1. BANNER_URL: "banner.png" (bundled in the same folder for GitHub Pages)
+    // 2. GOOGLE_SCRIPT_URL: Paste your deployed Google Apps Script Web App URL.
+    // 3. DEFAULT_SOURCE: Fallback link label when no ?src=... parameter is present.
+    //    (For Google Sites embeds, change this per page since iframes strip URL params.)
+    // =========================================================================
+    const BANNER_URL = "banner.png";
+    const GOOGLE_SCRIPT_URL = "";
+    const DEFAULT_SOURCE = "direct";
+
+    const STORAGE_KEY_RESPONSES = "chennai_commute_survey_responses_v3";
+    const STORAGE_KEY_SCRIPT_URL = "chennai_commute_survey_script_url_v3";
+
+    // Detect which share link was used to open this form
+    function detectSourceLink() {
+      const keys = ["src", "link", "ref", "source", "channel", "utm_source"];
+      const checkParams = (raw) => {
+        if (!raw) return "";
+        const params = new URLSearchParams(raw);
+        for (const [k, v] of params.entries()) {
+          if (keys.includes(k.toLowerCase()) && v.trim()) {
+            return v.trim().slice(0, 100);
+          }
+        }
+        return "";
+      };
+
+      const fromSearch = checkParams(window.location.search);
+      if (fromSearch) return fromSearch;
+
+      const hash = window.location.hash || "";
+      const hashQueryIdx = hash.indexOf("?");
+      if (hashQueryIdx !== -1) {
+        const fromHashQuery = checkParams(hash.slice(hashQueryIdx));
+        if (fromHashQuery) return fromHashQuery;
+      } else if (hash.includes("=")) {
+        const fromHash = checkParams(hash.slice(1));
+        if (fromHash) return fromHash;
+      }
+
+      return DEFAULT_SOURCE;
+    }
+
+    const ACTIVE_SOURCE_LINK = detectSourceLink();
+
+    // Apply banner URL
+    const bannerImg = document.getElementById("bannerImage");
+    if (bannerImg && BANNER_URL) {
+      bannerImg.src = BANNER_URL;
+    }
+
+    const form = document.getElementById("surveyForm");
+
+    // Dynamic travel time intervals by mode group
+    const TIME_OPTIONS = {
+      walk: ["Under 5 mins", "5–10 mins", "10–20 mins", "20–30 mins", "More than 30 mins"],
+      private: ["Under 10 mins", "10–20 mins", "20–30 mins", "30–45 mins", "45–60 mins", "More than 60 mins"],
+      public: ["Under 10 mins", "10–20 mins", "20–30 mins", "30–45 mins", "45–60 mins", "60–90 mins", "More than 90 mins"],
+    };
+
+    function renderDynamicTimeOptions(group) {
+      const container = document.getElementById("dynamicTimeOptions");
+      const options = TIME_OPTIONS[group] || TIME_OPTIONS.private;
+      container.innerHTML = options
+        .map(
+          (opt) => `
+          <label class="option-card cursor-pointer">
+            <input type="radio" name="typical_travel_time" value="${opt}" class="sr-only" />
+            <div class="option-body rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-medium text-gray-700 hover:border-metro/60 transition-all text-center">${opt}</div>
+          </label>`
+        )
+        .join("");
+      document.getElementById("dynamicTimePanel").classList.add("open");
+    }
+
+    function getActiveScriptUrl() {
+      return localStorage.getItem(STORAGE_KEY_SCRIPT_URL) || GOOGLE_SCRIPT_URL;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastMsg").textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add("hidden"), 3200);
+    }
+
+    // Destination Purpose "Other" inline text toggle
+    document.querySelectorAll('input[name="destination_purpose"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const wrap = document.getElementById("purposeOtherWrap");
+        if (radio.value === "Other" && radio.checked) {
+          wrap.classList.remove("hidden");
+        } else if (radio.checked) {
+          wrap.classList.add("hidden");
+          document.getElementById("destination_purpose_other").value = "";
+        }
+      });
+    });
+
+    // Primary Mode inline progressive disclosure + dynamic travel time update
+    let activeFlowId = null;
+    document.querySelectorAll('input[name="primary_mode"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const targetId = radio.dataset.target;
+        const timeGroup = radio.dataset.timeGroup;
+        activeFlowId = targetId;
+
+        // Show/hide "Others" inline text input
+        const otherWrap = document.getElementById("primaryModeOtherWrap");
+        if (radio.value === "Others" && radio.checked) {
+          otherWrap.classList.remove("hidden");
+        } else {
+          otherWrap.classList.add("hidden");
+          document.getElementById("primary_mode_other").value = "";
+        }
+
+        // Update dynamic Typical One-Way Travel Time
+        renderDynamicTimeOptions(timeGroup);
+
+        // Reveal matching follow-up panel
+        document.querySelectorAll(".mode-flow").forEach((flow) => {
+          if (flow.id === targetId) {
+            flow.classList.add("open");
+          } else {
+            flow.classList.remove("open");
+          }
+        });
+      });
+    });
+
+    // Public Transport Single-Mode sub-fields (Metro Line / Bus Route)
+    document.querySelectorAll('input[name="pt_single_mode"]').forEach((radio) => {
+      radio.addEventListener("change", () => {
+        const metroWrap = document.getElementById("metroLineWrap");
+        const busWrap = document.getElementById("busRouteWrap");
+        if (radio.value === "Chennai Metro (CMRL)" && radio.checked) {
+          metroWrap.classList.remove("hidden");
+          busWrap.classList.add("hidden");
+          document.getElementById("pt_single_bus_route").value = "";
+        } else if (radio.value === "MTC Bus" && radio.checked) {
+          busWrap.classList.remove("hidden");
+          metroWrap.classList.add("hidden");
+          document.getElementById("pt_single_metro_line").value = "";
+        } else if (radio.checked) {
+          metroWrap.classList.add("hidden");
+          busWrap.classList.add("hidden");
+          document.getElementById("pt_single_bus_route").value = "";
+          document.getElementById("pt_single_metro_line").value = "";
+        }
+      });
+    });
+
+    // Home-to-station / Station-to-destination "Others" inline text toggles
+    ["pt_single_to_station", "pt_single_from_station", "pt_multi_to_station", "pt_multi_from_station"].forEach((groupName) => {
+      document.querySelectorAll(`input[name="${groupName}"]`).forEach((radio) => {
+        radio.addEventListener("change", () => {
+          const allInGroup = document.querySelectorAll(`input[name="${groupName}"]`);
+          allInGroup.forEach((r) => {
+            if (r.dataset.otherWrap) {
+              const wrap = document.getElementById(r.dataset.otherWrap);
+              if (r.checked) {
+                wrap.classList.remove("hidden");
+              } else {
+                wrap.classList.add("hidden");
+                const txt = wrap.querySelector("input");
+                if (txt) txt.value = "";
+              }
+            }
+          });
+        });
+      });
+    });
+
+    // PT Multi "Others" checkbox text input toggle
+    const ptMultiOtherCheck = document.getElementById("ptMultiOtherCheck");
+    if (ptMultiOtherCheck) {
+      ptMultiOtherCheck.addEventListener("change", () => {
+        const wrap = document.getElementById("ptMultiOtherWrap");
+        if (ptMultiOtherCheck.checked) {
+          wrap.classList.remove("hidden");
+        } else {
+          wrap.classList.add("hidden");
+          const txt = wrap.querySelector("input");
+          if (txt) txt.value = "";
+        }
+      });
+    }
+
+    // Enforce max-3 checkboxes
+    document.querySelectorAll("[data-max]").forEach((card) => {
+      const max = parseInt(card.dataset.max, 10);
+      const boxes = card.querySelectorAll('input[type="checkbox"]');
+      const msg = card.querySelector(".max-msg");
+      boxes.forEach((box) => {
+        box.addEventListener("change", () => {
+          const checkedCount = Array.from(boxes).filter((b) => b.checked).length;
+          if (checkedCount > max) {
+            box.checked = false;
+            if (msg) msg.classList.remove("hidden");
+            showToast(`You can select up to ${max} options.`);
+          } else if (msg) {
+            msg.classList.add("hidden");
+          }
+        });
+      });
+    });
+
+    // Clear error highlight on input/change
+    function clearError(e) {
+      const card = e.target.closest(".q-card");
+      if (card) {
+        card.classList.remove("field-error");
+        const err = card.querySelector(".error-msg");
+        if (err) err.classList.add("hidden");
+      }
+    }
+    form.addEventListener("input", clearError);
+    form.addEventListener("change", clearError);
+
+    // Validation helpers
+    function getVisibleRequiredCards() {
+      return Array.from(form.querySelectorAll('.q-card[data-required="true"]')).filter((card) => {
+        const flow = card.closest(".mode-flow");
+        if (flow && !flow.classList.contains("open")) return false;
+        const timePanel = card.closest("#dynamicTimePanel");
+        if (timePanel && !timePanel.classList.contains("open")) return false;
+        return true;
+      });
+    }
+
+    function isCardAnswered(card) {
+      // At least one of the listed text inputs must be filled
+      if (card.dataset.anyText) {
+        const names = card.dataset.anyText.split(",");
+        return names.some((n) => {
+          const el = form.querySelector(`input[name="${n}"]`);
+          return el && el.value.trim().length > 0;
+        });
+      }
+      // Matrix grid: every row required
+      if (card.dataset.matrix) {
+        const names = card.dataset.matrix.split(",");
+        return names.every((n) => form.querySelector(`input[name="${n}"]:checked`));
+      }
+      const name = card.dataset.name;
+      if (card.dataset.checkboxRequired === "true") {
+        return form.querySelectorAll(`input[name="${name}"]:checked`).length > 0;
+      }
+      const radios = form.querySelectorAll(`input[type="radio"][name="${name}"]`);
+      if (radios.length > 0) {
+        return Array.from(radios).some((r) => r.checked);
+      }
+      const input = form.querySelector(`input[name="${name}"], textarea[name="${name}"]`);
+      return input && input.value.trim().length > 0;
+    }
+
+    function collectPayload() {
+      const payload = {
+        timestamp: new Date().toISOString(),
+        source_link: ACTIVE_SOURCE_LINK,
+        source_url: window.location.href,
+        flow: activeFlowId || "",
+      };
+      const formData = new FormData(form);
+      const multiKeys = new Set();
+      form.querySelectorAll('input[type="checkbox"]').forEach((cb) => multiKeys.add(cb.name));
+      multiKeys.forEach((k) => { payload[k] = []; });
+
+      for (const [key, value] of formData.entries()) {
+        if (multiKeys.has(key)) {
+          payload[key].push(value);
+        } else {
+          payload[key] = typeof value === "string" ? value.trim() : value;
+        }
+      }
+      return payload;
+    }
+
+    // Submit handler
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cards = getVisibleRequiredCards();
+      let firstInvalid = null;
+
+      cards.forEach((card) => {
+        if (!isCardAnswered(card)) {
+          card.classList.add("field-error");
+          const err = card.querySelector(".error-msg");
+          if (err) err.classList.remove("hidden");
+          if (!firstInvalid) firstInvalid = card;
+        }
+      });
+
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("Please complete all highlighted required fields.");
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      const btnText = document.getElementById("submitBtnText");
+      const spinner = document.getElementById("submitSpinner");
+      submitBtn.disabled = true;
+      btnText.textContent = "Submitting...";
+      spinner.classList.remove("hidden");
+
+      const payload = collectPayload();
+
+      // Always save to localStorage backup first
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_RESPONSES) || "[]");
+      existing.push(payload);
+      localStorage.setItem(STORAGE_KEY_RESPONSES, JSON.stringify(existing));
+
+      const scriptUrl = getActiveScriptUrl();
+      if (scriptUrl) {
+        try {
+          await fetch(scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(payload),
+          });
+          document.getElementById("thankYouSub").textContent =
+            "Your response has been sent to Google Sheets in Drive and backed up locally.";
+        } catch (err) {
+          document.getElementById("thankYouSub").textContent =
+            "Your response was saved locally. Google Sheets sync could not be confirmed.";
+        }
+      } else {
+        document.getElementById("thankYouSub").textContent =
+          "Your response has been recorded locally. Configure a Google Apps Script URL in Admin / Export to sync directly to Google Drive.";
+      }
+
+      submitBtn.disabled = false;
+      btnText.textContent = "Submit Survey";
+      spinner.classList.add("hidden");
+
+      form.classList.add("hidden");
+      document.getElementById("thankYouCard").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    function resetSurvey() {
+      form.reset();
+      activeFlowId = null;
+      document.getElementById("dynamicTimePanel").classList.remove("open");
+      document.getElementById("dynamicTimeOptions").innerHTML = "";
+      document.querySelectorAll(".mode-flow").forEach((f) => f.classList.remove("open"));
+      [
+        "purposeOtherWrap",
+        "primaryModeOtherWrap",
+        "metroLineWrap",
+        "busRouteWrap",
+        "pt_single_fm_other_wrap",
+        "pt_single_lm_other_wrap",
+        "pt_multi_fm_other_wrap",
+        "pt_multi_lm_other_wrap",
+        "ptMultiOtherWrap",
+      ].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("hidden");
+      });
+      document.getElementById("thankYouCard").classList.add("hidden");
+      form.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Admin / Export Modal
+    function openAdminModal() {
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_RESPONSES) || "[]");
+      document.getElementById("localCount").textContent = existing.length;
+      document.getElementById("scriptUrlInput").value = getActiveScriptUrl();
+      document.getElementById("activeSourceBadge").textContent = ACTIVE_SOURCE_LINK;
+      const baseInput = document.getElementById("genBaseUrl");
+      if (baseInput && !baseInput.value && window.location.protocol.startsWith("http")) {
+        baseInput.value = window.location.origin + window.location.pathname;
+      }
+      const modal = document.getElementById("adminModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function generateAndCopyLink() {
+      const baseRaw = document.getElementById("genBaseUrl").value.trim();
+      const tagRaw = document.getElementById("genTagInput").value.trim();
+      if (!baseRaw) {
+        showToast("Please enter your hosted form URL first.");
+        return;
+      }
+      if (!tagRaw) {
+        showToast("Please enter a link label (e.g. whatsapp_group).");
+        return;
+      }
+      let finalUrl = "";
+      try {
+        const u = new URL(baseRaw);
+        u.searchParams.set("src", tagRaw);
+        finalUrl = u.toString();
+      } catch (e) {
+        showToast("Please enter a valid URL starting with https://");
+        return;
+      }
+      const out = document.getElementById("genOutputUrl");
+      out.value = finalUrl;
+      out.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(finalUrl)
+          .then(() => showToast(`Tracked link copied for "${tagRaw}"!`))
+          .catch(() => {
+            document.execCommand("copy");
+            showToast(`Tracked link copied for "${tagRaw}"!`);
+          });
+      } else {
+        document.execCommand("copy");
+        showToast(`Tracked link copied for "${tagRaw}"!`);
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById("adminModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("scriptUrlInput").value.trim();
+      localStorage.setItem(STORAGE_KEY_SCRIPT_URL, val);
+      showToast(val ? "Google Script URL saved!" : "URL cleared.");
+    }
+
+    function copyAppsScript() {
+      const text = document.getElementById("appsScriptCode").innerText;
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast("Google Apps Script code copied!");
+      } catch (e) {
+        showToast("Could not copy automatically. Please select and copy.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadCSV() {
+      const rows = JSON.parse(localStorage.getItem(STORAGE_KEY_RESPONSES) || "[]");
+      if (!rows.length) {
+        showToast("No local responses to export yet.");
+        return;
+      }
+      const priority = ["timestamp", "source_link", "source_url", "flow"];
+      const headerSet = new Set(priority);
+      rows.forEach((r) => Object.keys(r).forEach((k) => headerSet.add(k)));
+      const headers = Array.from(headerSet);
+
+      const escapeCell = (val) => {
+        const str = Array.isArray(val) ? val.join("; ") : String(val ?? "");
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const csvLines = [headers.map(escapeCell).join(",")];
+      rows.forEach((row) => {
+        csvLines.push(headers.map((h) => escapeCell(row[h])).join(","));
+      });
+
+      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `chennai_commute_survey_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV downloaded!");
+    }
+
+    function clearLocalResponses() {
+      localStorage.removeItem(STORAGE_KEY_RESPONSES);
+      document.getElementById("localCount").textContent = "0";
+      showToast("Local backup cleared.");
+    }
+  </script>
+</body>
+</html>
