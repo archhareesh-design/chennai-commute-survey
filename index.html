@@ -7,6 +7,8 @@
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://script.google.com" />
+  <link rel="preconnect" href="https://script.googleusercontent.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -154,10 +156,15 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       </div>
-      <h2 class="text-2xl font-bold text-gray-900">Nandri! Thank you for your response.</h2>
+      <h2 class="text-2xl font-bold text-gray-900">Thank you for your response.</h2>
       <p id="thankYouSub" class="mt-2 text-sm sm:text-base text-gray-600 max-w-md mx-auto">
         Your response has been recorded for this IIT Kharagpur academic study.
       </p>
+      <div id="syncRetryWrap" class="hidden mt-4">
+        <button type="button" id="retrySyncBtn" onclick="retryLastSubmission()" class="px-4 py-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition-colors">
+          Retry Sync to Google Drive
+        </button>
+      </div>
       <div class="mt-6">
         <button type="button" onclick="resetSurvey()" class="px-5 py-2.5 rounded-xl bg-metro text-white text-sm font-semibold hover:bg-metro-dark transition-colors shadow-sm">
           Submit Another Response
@@ -1341,8 +1348,46 @@ function updateLinkSummary_(ss, responseSheet, headers) {
       return payload;
     }
 
-    // Submit handler
-    form.addEventListener("submit", async (e) => {
+    let lastSubmissionPayload = null;
+    let lastSubmissionSeq = 0;
+
+    function sendPayloadInBackground(scriptUrl, payload, seq) {
+      const sub = document.getElementById("thankYouSub");
+      const retryWrap = document.getElementById("syncRetryWrap");
+      retryWrap.classList.add("hidden");
+      sub.textContent = "Your response has been recorded for this IIT Kharagpur academic study. Syncing to Google Drive...";
+
+      const body = JSON.stringify(payload);
+      fetch(scriptUrl, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: body.length < 60000,
+        headers: { "Content-Type": "text/plain" },
+        body,
+      })
+        .then(() => {
+          if (seq !== lastSubmissionSeq) return;
+          sub.textContent =
+            "Your response has been saved to Google Sheets in Drive and backed up locally.";
+          retryWrap.classList.add("hidden");
+        })
+        .catch(() => {
+          if (seq !== lastSubmissionSeq) return;
+          sub.textContent =
+            "Your response was saved locally. Google Sheets sync could not be confirmed.";
+          retryWrap.classList.remove("hidden");
+        });
+    }
+
+    function retryLastSubmission() {
+      const scriptUrl = getActiveScriptUrl();
+      if (!scriptUrl || !lastSubmissionPayload) return;
+      lastSubmissionSeq += 1;
+      sendPayloadInBackground(scriptUrl, lastSubmissionPayload, lastSubmissionSeq);
+    }
+
+    // Submit handler (instant optimistic transition + background sync)
+    form.addEventListener("submit", (e) => {
       e.preventDefault();
       const cards = getVisibleRequiredCards();
       let firstInvalid = null;
@@ -1362,43 +1407,28 @@ function updateLinkSummary_(ss, responseSheet, headers) {
         return;
       }
 
-      const submitBtn = document.getElementById("submitBtn");
-      const btnText = document.getElementById("submitBtnText");
-      const spinner = document.getElementById("submitSpinner");
-      submitBtn.disabled = true;
-      btnText.textContent = "Submitting...";
-      spinner.classList.remove("hidden");
-
       const payload = collectPayload();
+      lastSubmissionPayload = payload;
+      lastSubmissionSeq += 1;
+      const currentSeq = lastSubmissionSeq;
 
-      // Always save to localStorage backup first
+      // Save to localStorage backup immediately
       const existing = JSON.parse(localStorage.getItem(STORAGE_KEY_RESPONSES) || "[]");
       existing.push(payload);
       localStorage.setItem(STORAGE_KEY_RESPONSES, JSON.stringify(existing));
 
+      // Transition to Thank You screen immediately (no lag waiting on Google Apps Script)
+      const sub = document.getElementById("thankYouSub");
+      const retryWrap = document.getElementById("syncRetryWrap");
+      retryWrap.classList.add("hidden");
+
       const scriptUrl = getActiveScriptUrl();
       if (scriptUrl) {
-        try {
-          await fetch(scriptUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify(payload),
-          });
-          document.getElementById("thankYouSub").textContent =
-            "Your response has been sent to Google Sheets in Drive and backed up locally.";
-        } catch (err) {
-          document.getElementById("thankYouSub").textContent =
-            "Your response was saved locally. Google Sheets sync could not be confirmed.";
-        }
+        sendPayloadInBackground(scriptUrl, payload, currentSeq);
       } else {
-        document.getElementById("thankYouSub").textContent =
+        sub.textContent =
           "Your response has been recorded locally. Configure a Google Apps Script URL in Admin / Export to sync directly to Google Drive.";
       }
-
-      submitBtn.disabled = false;
-      btnText.textContent = "Submit Survey";
-      spinner.classList.add("hidden");
 
       form.classList.add("hidden");
       document.getElementById("thankYouCard").classList.remove("hidden");
